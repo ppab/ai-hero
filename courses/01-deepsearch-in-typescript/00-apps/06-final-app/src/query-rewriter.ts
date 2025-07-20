@@ -1,7 +1,7 @@
 import { generateObject } from "ai";
 import { z } from "zod";
 import { model } from "~/model";
-import { SystemContext } from "~/system-context";
+import { type SystemContext } from "~/system-context";
 
 const queryRewriterSchema = z.object({
   plan: z

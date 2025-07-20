@@ -1,4 +1,4 @@
-import { streamText, type Message, type StreamTextResult } from "ai";
+import { type streamText, type Message, type StreamTextResult } from "ai";
 import { runAgentLoop } from "./run-agent-loop.ts";
 import type { OurMessageAnnotation } from "./types.ts";
 

@@ -23,6 +23,7 @@ export default async function HomePage() {
       {/* Sidebar */}
       <div className="flex w-64 flex-col border-r border-gray-700 bg-gray-900">
         <div className="p-4">
+            <div className={"text-white"}>Pepe´s</div>
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold text-gray-400">Your Chats</h2>
             {isAuthenticated && (
@@ -68,7 +69,7 @@ export default async function HomePage() {
         </div>
       </div>
 
-      <ChatPage userName={userName} />
+      <ChatPage userName={userName} isAuthenticated={isAuthenticated} />
     </div>
   );
 }
