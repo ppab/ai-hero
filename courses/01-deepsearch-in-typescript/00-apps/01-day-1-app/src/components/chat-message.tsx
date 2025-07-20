@@ -79,6 +79,35 @@ const ToolInvocation = ({
   );
 };
 
+const Source = ({
+  part,
+}: {
+  part: Extract<MessagePart, { type: "source" }>;
+}) => {
+  const { source } = part;
+
+  return (
+    <div className="mb-4 rounded-lg border border-blue-700 bg-blue-800/20 p-4">
+      <div className="mb-2 flex items-center gap-2">
+        <span className="text-sm font-medium text-blue-400">Source:</span>
+        <a 
+          href={source.url} 
+          target="_blank" 
+          rel="noopener noreferrer"
+          className="text-sm text-blue-300 hover:text-blue-200 underline"
+        >
+          {source.title || source.url}
+        </a>
+      </div>
+      {source.title && (
+        <div className="text-sm text-gray-300">
+          {source.title}
+        </div>
+      )}
+    </div>
+  );
+};
+
 
 export const ChatMessage = ({ text, role, userName,parts }: ChatMessageProps) => {
   const isAI = role === "assistant";
@@ -100,6 +129,8 @@ export const ChatMessage = ({ text, role, userName,parts }: ChatMessageProps) =>
               return <Markdown key={index}>{part.text}</Markdown>
             }if(part.type==='tool-invocation'){
               return  <ToolInvocation  key={index} part={part}/>
+            }if(part.type==='source'){
+              return  <Source  key={index} part={part}/>
             }
           })}
         </div>
