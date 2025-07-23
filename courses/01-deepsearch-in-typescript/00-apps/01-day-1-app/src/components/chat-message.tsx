@@ -1,5 +1,6 @@
 import ReactMarkdown, { type Components } from "react-markdown";
 import type {Message} from "ai"
+import { Clock, CheckCircle } from "lucide-react";
 
 export type MessagePart = NonNullable<
   Message["parts"]
@@ -8,7 +9,14 @@ export type MessagePart = NonNullable<
 interface ChatMessageProps {
   role: string;
   userName: string;
-   parts:MessagePart[]
+  parts: MessagePart[];
+  rateLimitInfo?: {
+    isRateLimited: boolean;
+    countdown: number;
+    remaining: number;
+    maxRequests: number;
+    isCleared?: boolean;
+  } | null;
 }
 
 const components: Components = {
@@ -109,7 +117,43 @@ const Source = ({
 };
 
 
-export const ChatMessage = ({ text, role, userName,parts }: ChatMessageProps) => {
+const RateLimitDisplay = ({ rateLimitInfo }: { rateLimitInfo: NonNullable<ChatMessageProps['rateLimitInfo']> }) => {
+  const isCleared = rateLimitInfo.isCleared;
+  const isRateLimited = rateLimitInfo.isRateLimited && !isCleared;
+  
+  const colorClasses = isCleared 
+    ? "border-green-700 bg-green-800/20"
+    : "border-yellow-700 bg-yellow-800/20";
+  
+  const iconColorClass = isCleared ? "text-green-400" : "text-yellow-400";
+  const titleColorClass = isCleared ? "text-green-400" : "text-yellow-400";
+  const textColorClass = isCleared ? "text-green-300" : "text-yellow-300";
+  
+  return (
+    <div className={`mt-3 flex items-center gap-3 rounded-lg border p-3 ${colorClasses}`}>
+      {isCleared ? (
+        <CheckCircle className={`size-4 flex-shrink-0 ${iconColorClass}`} />
+      ) : (
+        <Clock className={`size-4 flex-shrink-0 ${iconColorClass}`} />
+      )}
+      <div className="flex-1">
+        <p className={`text-xs font-medium ${titleColorClass}`}>
+          {isCleared ? "Rate Limit Cleared" : isRateLimited ? "Rate Limited" : "Rate Limit Status"}
+        </p>
+        <p className={`text-xs ${textColorClass}`}>
+          {isCleared 
+            ? "You can now send messages freely"
+            : isRateLimited 
+              ? `Please wait ${rateLimitInfo.countdown} seconds before sending another message`
+              : `${rateLimitInfo.remaining}/${rateLimitInfo.maxRequests} requests remaining`
+          }
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export const ChatMessage = ({ role, userName, parts, rateLimitInfo }: ChatMessageProps) => {
   const isAI = role === "assistant";
 
   return (
@@ -134,6 +178,9 @@ export const ChatMessage = ({ text, role, userName,parts }: ChatMessageProps) =>
             }
           })}
         </div>
+        
+        
+        {rateLimitInfo && <RateLimitDisplay rateLimitInfo={rateLimitInfo} />}
       </div>
     </div>
   );

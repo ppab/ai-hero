@@ -1,19 +1,83 @@
 import type { Message } from "ai";
 import {
-  streamText,
   createDataStreamResponse,
   appendResponseMessages,
 } from "ai";
-import { model } from "~/model";
 import { auth } from "~/server/auth";
-import { searchSerper } from "~/serper";
-import { z } from "zod";
 import { upsertChat } from "~/server/db/queries";
 import { eq } from "drizzle-orm";
 import { db } from "~/server/db";
 import { chats } from "~/server/db/schema";
-
+import { env } from "~/env";
+import {Langfuse} from "langfuse";
+import { streamFromDeepSearch } from "~/deep-search.evals.ts";
+import { checkRateLimit, recordRateLimit } from "~/server/rate-limit/rate-limit.ts";
 export const maxDuration = 60;
+
+const langfuse = new Langfuse({
+  environment: env.NODE_ENV,
+});
+
+// Rate limit configuration
+const rateLimitConfig = {
+  maxRequests: 2,
+  maxRetries: 3,
+  windowMs: 30_000, // 20 seconds
+  keyPrefix: "chat",
+};
+
+
+async function streamRateLimitWait(
+  dataStream: any,
+  rateLimitCheck: { allowed: boolean; resetTime: number; retry: () => Promise<boolean> }
+): Promise<boolean> {
+  if (rateLimitCheck.allowed) {
+    return true;
+  }
+
+  console.log("Rate limit exceeded, streaming countdown...");
+  
+  // Send periodic updates while waiting
+  const updateInterval = setInterval(() => {
+    const remaining = Math.max(0, Math.ceil((rateLimitCheck.resetTime - Date.now()) / 1000));
+    if (remaining > 0) {
+      dataStream.writeData({
+        type: "RATE_LIMIT_UPDATE",
+        timeRemaining: remaining
+      });
+    }
+  }, 1000);
+
+  try {
+    // Wait for rate limit to clear
+    const isAllowed = await rateLimitCheck.retry();
+    
+    clearInterval(updateInterval);
+    
+    if (isAllowed) {
+      // Send final update that rate limit is cleared
+      dataStream.writeData({
+        type: "RATE_LIMIT_CLEARED"
+      });
+      return true;
+    } else {
+      // Send final update that rate limit failed
+      dataStream.writeData({
+        type: "RATE_LIMIT_FAILED",
+        message: "Rate limit exceeded - please try again later"
+      });
+      return false;
+    }
+  } catch (error) {
+    clearInterval(updateInterval);
+    console.error("Rate limit wait failed:", error);
+    dataStream.writeData({
+      type: "RATE_LIMIT_FAILED",
+      message: "Rate limit check failed"
+    });
+    return false;
+  }
+}
 
 export async function POST(request: Request) {
   const session = await auth();
@@ -21,6 +85,15 @@ export async function POST(request: Request) {
   if (!session) {
     return new Response("Unauthorized", { status: 401 });
   }
+
+
+
+
+  const trace = langfuse.trace({
+    name: "chat",
+    userId: session.user.id,
+  });
+
 
   const body = (await request.json()) as {
     messages: Array<Message>;
@@ -30,31 +103,86 @@ export async function POST(request: Request) {
 
   const { messages, chatId,isNewChat } = body;
 
-  if (!messages.length) {
+   if (!messages.length) {
     return new Response("No messages provided", { status: 400 });
   }
 
   // If no chatId is provided, create a new chat with the user's message
   if (isNewChat) {
-    const newChatId = crypto.randomUUID();
+    const createChatSpan = trace.span({
+      name: "create-new-chat",
+      input: {
+        userId: session.user.id,
+        title: messages[messages.length - 1]!.content.slice(0, 50),
+        messages,
+      },
+    });
     await upsertChat({
       userId: session.user.id,
       chatId,
       title: messages[messages.length - 1]!.content.slice(0, 50) + "...",
       messages: messages, // Only save the user's message initially
     });
+    createChatSpan.end({
+      output: {
+        chatId,
+      },
+    });
   } else {
     // Verify the chat belongs to the user
+
+    const verifyChatSpan = trace.span({
+      name: "verify-chat-ownership",
+      input: {
+        chatId,
+        userId: session.user.id,
+      },
+    });
     const chat = await db.query.chats.findFirst({
       where: eq(chats.id, chatId),
     });
-    if (!chat || chat.userId !== session.user.id) {
+
+    const belongsToUser=chat?.userId === session.user.id;
+    verifyChatSpan.end({
+      output: {
+        exists: !!chat,
+        belongsToUser,
+      },
+    });
+    if (!belongsToUser) {
       return new Response("Chat not found or unauthorized", { status: 404 });
     }
   }
-
+// update trace with the chatId
+  trace.update({
+    sessionId: chatId,
+  });
   return createDataStreamResponse({
     execute: async (dataStream) => {
+      // Check rate limit inside the stream
+      const rateLimitCheck = await checkRateLimit(rateLimitConfig);
+      console.log("rateLimitCheck->", rateLimitCheck);
+      
+      // Always send current rate limit status immediately
+      dataStream.writeData({
+        type: "RATE_LIMIT_INFO",
+        remaining: rateLimitCheck.remaining,
+        resetTime: rateLimitCheck.resetTime,
+        totalHits: rateLimitCheck.totalHits,
+        maxRequests: rateLimitConfig.maxRequests,
+      });
+
+      // Handle rate limiting with streaming updates
+      const rateLimitPassed = await streamRateLimitWait(dataStream, rateLimitCheck);
+      
+      if (!rateLimitPassed) {
+        // Rate limit failed, end the stream
+        return;
+      }
+
+      // Record the request after successful rate limit check
+      await recordRateLimit(rateLimitConfig);
+
       // If this is a new chat, send the chat ID to the frontend
       if (isNewChat) {
         dataStream.writeData({
@@ -63,39 +191,9 @@ export async function POST(request: Request) {
         });
       }
 
-      const result = streamText({
-        model,
+
+      const result = streamFromDeepSearch({
         messages,
-        maxSteps: 10,
-        system: `You are a helpful AI assistant with access to real-time web search capabilities. When answering questions:
-
-1. Always search the web for up-to-date information when relevant
-2. ALWAYS format URLs as markdown links using the format [title](url)
-3. Be thorough but concise in your responses
-4. If you're unsure about something, search the web to verify
-5. When providing information, always include the source where you found it using markdown links
-6. Never include raw URLs - always use markdown link format
-
-Remember to use the searchWeb tool whenever you need to find current information.`,
-        tools: {
-          searchWeb: {
-            parameters: z.object({
-              query: z.string().describe("The query to search the web for"),
-            }),
-            execute: async ({ query }, { abortSignal }) => {
-              const results = await searchSerper(
-                { q: query, num: 10 },
-                abortSignal,
-              );
-
-              return results.organic.map((result) => ({
-                title: result.title,
-                link: result.link,
-                snippet: result.snippet,
-              }));
-            },
-          },
-        },
         onFinish: async ({ response }) => {
           // Merge the existing messages with the response messages
           const updatedMessages = appendResponseMessages({
@@ -111,13 +209,21 @@ Remember to use the searchWeb tool whenever you need to find current information
           // Save the complete chat history
           await upsertChat({
             userId: session.user.id,
-            chatId: chatId,
+            chatId,
             title: lastMessage.content.slice(0, 50) + "...",
             messages: updatedMessages,
           });
+
+          await langfuse.flushAsync();
+        },
+        telemetry: {
+          isEnabled: true,
+          functionId: `agent`,
+          metadata: {
+            langfuseTraceId: trace.id,
+          },
         },
       });
-
       result.mergeIntoDataStream(dataStream);
     },
     onError: (e) => {

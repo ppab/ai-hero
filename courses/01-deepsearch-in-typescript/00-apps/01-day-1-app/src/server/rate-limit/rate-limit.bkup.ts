@@ -1,5 +1,5 @@
-import { db } from "~/server/db";
-import { requests, users } from "~/server/db/schema";
+import { db } from "../db";
+import {  users } from "../db/schema.ts";
 import { eq, and, gte, sql } from "drizzle-orm";
 
 const REQUESTS_PER_DAY = 1;
