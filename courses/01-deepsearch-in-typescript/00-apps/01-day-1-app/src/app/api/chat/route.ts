@@ -10,7 +10,7 @@ import { db } from "~/server/db";
 import { chats } from "~/server/db/schema";
 import { env } from "~/env";
 import {Langfuse} from "langfuse";
-import { streamFromDeepSearch } from "~/deep-search.evals.ts";
+import { streamFromDeepSearch } from "../../../deep-search.ts";
 import { checkRateLimit, recordRateLimit } from "~/server/rate-limit/rate-limit.ts";
 export const maxDuration = 60;
 
