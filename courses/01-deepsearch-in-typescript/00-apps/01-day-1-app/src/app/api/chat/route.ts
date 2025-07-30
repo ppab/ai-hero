@@ -20,7 +20,7 @@ const langfuse = new Langfuse({
 
 // Rate limit configuration
 const rateLimitConfig = {
-  maxRequests: 2,
+  maxRequests: 1,
   maxRetries: 3,
   windowMs: 30_000, // 20 seconds
   keyPrefix: "chat",
