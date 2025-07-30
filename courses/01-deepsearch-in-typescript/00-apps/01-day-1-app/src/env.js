@@ -26,7 +26,7 @@ export const env = createEnv({
     EVAL_DATASET: z.enum(["dev", "ci", "regression"]).default("dev"),
     SEARCH_RESULTS_COUNT: z.coerce.number().default(10),//it is important to refactor all config params and have them available as  env variables
   },
-
+  //
   /**
    * Specify your client-side environment variables schema here. This way you can ensure the app
    * isn't built with invalid env vars. To expose them to the client, prefix them with
