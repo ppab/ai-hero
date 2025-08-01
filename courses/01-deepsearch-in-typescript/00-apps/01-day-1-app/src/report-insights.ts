@@ -43,7 +43,16 @@ Guidelines for your analysis:
 - Format your response with clear sections (Overview, Key Findings, Trends, Recommendations)
 
 If the user asks for insights without providing dates, politely request the required date range before proceeding with any analysis.
+IMPORTANT:
+if you provide a Markdown table in your response then make sure you write it with the correct syntax.
+CORRECT:| Customer Segment    | Customer Count | Average Order Value | Lifetime Value | Order Frequency | Total Revenue |
+| :------------------ | -------------: | ------------------: | -------------: | --------------: | -------------: |
+| VIP Customers       | 371            | 850.75              | 3200.5         | 4.2             | 2201683.95     |
+| Regular Customers   | 1858           | 425.3               | 1250.85        | 2.8             | 1926473.46     |
+| Occasional Buyers   | 3345           | 180.45              | 285.75         | 1.2             | 1100841.98     |
+| One-time Buyers     | 1858           | 95.2                | 95.2           | 1               | 275210.49      |
 
+INCORRECT: | Customer Segment | Customer Count | Average Order Value | Lifetime Value | Order Frequency | Total Revenue | | :------------------ | :------------- | :------------------ | :------------- | :-------------- | :-------------- | | VIP Customers | 371 | 850.75 | 3200.5 | 4.2 | 2201683.95 | | Regular Customers | 1858 | 425.3 | 1250.85 | 2.8 | 1926473.46 | | Occasional Buyers | 3345 | 180.45 | 285.75 | 1.2 | 1100841.98 | | One-time Buyers | 1858 | 95.2 | 95.2 | 1 | 275210.49 |
 Remember: Your goal is to transform raw data into actionable business insights that help users understand their performance and make informed decisions.`,
     tools: {
       createQuery: {
