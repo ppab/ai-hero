@@ -12,6 +12,7 @@ import { env } from "~/env";
 import {Langfuse} from "langfuse";
 import { streamFromDeepSearch } from "../../../deep-search.ts";
 import { checkRateLimit, recordRateLimit } from "~/server/rate-limit/rate-limit.ts";
+import { createReportInsights } from "../../../report-insights.ts";
 export const maxDuration = 60;
 
 const langfuse = new Langfuse({
@@ -192,7 +193,7 @@ export async function POST(request: Request) {
       }
 
 
-      const result = streamFromDeepSearch({
+      const result = createReportInsights({
         messages,
         onFinish: async ({ response }) => {
           // Merge the existing messages with the response messages
