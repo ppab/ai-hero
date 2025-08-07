@@ -228,7 +228,7 @@ export const ChatPage = ({ isNewChat, initialMessages, chatId, userName, isAuthe
         )}
 
 
-        <div className="border-t border-gray-700">
+        <div className="">
           <form
             onSubmit={handleSubmit}
             className="mx-auto max-w-[65ch] p-4"
@@ -241,12 +241,12 @@ export const ChatPage = ({ isNewChat, initialMessages, chatId, userName, isAuthe
                 autoFocus
                 aria-label="Chat input"
                 disabled={isLoading || rateLimitInfo?.isRateLimited}
-                className="flex-1 rounded border border-gray-700 bg-gray-800 p-2 text-gray-200 placeholder-gray-400 focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-400 disabled:opacity-50"
+                className="flex-1 rounded border border-gray-200 bg-white p-2 text-gray-600 placeholder-gray-400 focus:border-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-200 disabled:opacity-50"
               />
               <button
                 type="submit"
                 disabled={isLoading || !input.trim() || rateLimitInfo?.isRateLimited}
-                className="rounded bg-gray-700 px-4 py-2 text-white hover:bg-gray-600 focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-400 disabled:opacity-50 disabled:hover:bg-gray-700"
+                className="rounded bg-[#11907c] px-4 py-2 text-white hover:bg-[#32cfb0] focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-400 disabled:opacity-50 disabled:hover:bg-gray-700"
               >
                 {isLoading ? <Loader2 className="size-4 animate-spin" /> : "Send"}
               </button>

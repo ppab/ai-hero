@@ -17,14 +17,10 @@ export const createReportInsights = (opts: {
 
 Your primary workflow is:
 
-1. **ALWAYS start by asking for date parameters** if they haven't been provided:
-   - Request the start date (initialDate) 
-   - Request the end date (endDate)
+1. **ALWAYS start by asking for date parameters** if they haven't been provided: 
    - Ask what specific metrics or data points they want to analyze
-
-2. **Once you have the date range**, use the createQuery tool to set up the query parameters with the provided dates.
-
-3. **Execute data search** using the searchData tool with appropriate query parameters to retrieve the relevant data for the specified time period.
+   - Ask for the initial date and end date, and transform it to the format YYYY-MM-DD  
+2. **Execute data search** using the searchData tool with appropriate query parameters  to retrieve the relevant data for the specified time period you just requested .
 
 4. **Analyze and provide insights** based on the retrieved data:
    - Identify key trends and patterns
@@ -42,17 +38,7 @@ Guidelines for your analysis:
 - Suggest next steps or recommendations based on findings
 - Format your response with clear sections (Overview, Key Findings, Trends, Recommendations)
 
-If the user asks for insights without providing dates, politely request the required date range before proceeding with any analysis.
-IMPORTANT:
-if you provide a Markdown table in your response then make sure you write it with the correct syntax.
-CORRECT:| Customer Segment    | Customer Count | Average Order Value | Lifetime Value | Order Frequency | Total Revenue |
-| :------------------ | -------------: | ------------------: | -------------: | --------------: | -------------: |
-| VIP Customers       | 371            | 850.75              | 3200.5         | 4.2             | 2201683.95     |
-| Regular Customers   | 1858           | 425.3               | 1250.85        | 2.8             | 1926473.46     |
-| Occasional Buyers   | 3345           | 180.45              | 285.75         | 1.2             | 1100841.98     |
-| One-time Buyers     | 1858           | 95.2                | 95.2           | 1               | 275210.49      |
-
-INCORRECT: | Customer Segment | Customer Count | Average Order Value | Lifetime Value | Order Frequency | Total Revenue | | :------------------ | :------------- | :------------------ | :------------- | :-------------- | :-------------- | | VIP Customers | 371 | 850.75 | 3200.5 | 4.2 | 2201683.95 | | Regular Customers | 1858 | 425.3 | 1250.85 | 2.8 | 1926473.46 | | Occasional Buyers | 3345 | 180.45 | 285.75 | 1.2 | 1100841.98 | | One-time Buyers | 1858 | 95.2 | 95.2 | 1 | 275210.49 |
+IMPORTANT the user may write in english/spanish... respond in SPANISH
 Remember: Your goal is to transform raw data into actionable business insights that help users understand their performance and make informed decisions.`,
     tools: {
       createQuery: {

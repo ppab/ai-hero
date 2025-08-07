@@ -1,4 +1,7 @@
 // Mock data generator for reports API
+import {inventario} from './inventario.ts'
+
+
 export const generateMockReportsData = (startDate: string, endDate: string) => {
   const start = new Date(startDate);
   const end = new Date(endDate);
@@ -247,7 +250,7 @@ export const mockFetchReports = async (query: string) => {
 
   return {
     ok: true,
-    json: async () => generateMockReportsData(startDate, endDate)
+    json: async () =>inventario
   };
 };
 

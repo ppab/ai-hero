@@ -48,7 +48,7 @@ const components: Components = {
 };
 
 const Markdown = ({ children }: { children: string }) => {
-  return <ReactMarkdown components={components}>{children}</ReactMarkdown>;
+  return <ReactMarkdown className={'text-white'} components={components}>{children}</ReactMarkdown>;
 };
 
 const ToolInvocation = ({
@@ -60,10 +60,10 @@ const ToolInvocation = ({
   const { state, toolName, args } = toolInvocation;
 
   return (
-    <div className="mb-4 rounded-lg border border-gray-700 bg-gray-800 p-4">
+    <div className="mb-4 rounded-lg border border-gray-700 bg-white p-4">
       <div className="mb-2 flex items-center gap-2">
-        <span className="text-sm font-medium text-gray-400">Tool:</span>
-        <span className="text-sm text-gray-300">{toolName}</span>
+        <span className="text-sm font-medium text-gray-6  00">Tool:</span>
+        <span className="text-sm text-gray-400">{toolName}</span>
       </div>
       <div className="mb-2">
         <span className="text-sm font-medium text-gray-400">State:</span>
@@ -71,16 +71,16 @@ const ToolInvocation = ({
       </div>
       <div className="mb-2">
         <span className="text-sm font-medium text-gray-400">Arguments:</span>
-        <pre className="mt-1 overflow-x-auto rounded bg-gray-900 p-2 text-sm text-gray-300">
+        <pre className="mt-1 overflow-x-auto rounded bg-gray-100 p-2 text-sm text-gray-400">
           {JSON.stringify(args, null, 2)}
         </pre>
       </div>
       {toolInvocation.state === "result" && toolInvocation.result && (
         <div>
-          <span className="text-sm font-medium text-gray-400">Result:</span>
-          <pre className="mt-1 overflow-x-auto rounded bg-gray-900 p-2 text-sm text-gray-300">
-            {JSON.stringify(toolInvocation.result, null, 2)}
-          </pre>
+          <span className="text-sm font-medium text-gray-400">Result:SUCCESS</span>
+          {/*<pre className="mt-1 overflow-x-auto rounded bg-gray-100 p-2 text-sm text-gray-400">*/}
+          {/*  {JSON.stringify(toolInvocation.result, null, 2)}*/}
+          {/*</pre>*/}
         </div>
       )}
     </div>
@@ -159,12 +159,12 @@ export const ChatMessage = ({ role, userName, parts, rateLimitInfo }: ChatMessag
   return (
     <div className="mb-6">
       <div
-        className={`rounded-lg p-4 ${
-          isAI ? "bg-gray-800 text-gray-300" : "bg-gray-900 text-gray-300"
+        className={`rounded-lg p-4 shadow-xl ${
+          isAI ? " bg-orange-500  text-white" : "bg-orange-400 text-white "
         }`}
       >
-        <p className="mb-2 text-sm font-semibold text-gray-400">
-          {isAI ? "AI" : userName}
+        <p className={"mb-2 text-sm font-semibold text-white "}>
+          {isAI ? "MelyAI" : 'user'}
         </p>
 
         <div className="prose prose-invert max-w-none">
