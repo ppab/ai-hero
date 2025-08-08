@@ -72,10 +72,10 @@ export default async function HomePage({
         <div className="p-4">
           <div className="flex items-center justify-between">
             <div className={"flex gap-2 items-center"}>
-<div className={"w-[100px]"}>
+<MenuBarHeaderIcon/> <div className={'text-gray-600'}>
+              MonitorApp
+            </div>
 
-           <img src={"https://sistema.melypackaging.com/static/media/logo-mely.6e3208ff2a2213d30233b9243cb3d3bb.svg"} alt={"none"}/>
-</div>
             </div>
             {isAuthenticated && (
               <Link
@@ -94,10 +94,10 @@ export default async function HomePage({
               <div key={chat.id} className="flex items-center gap-2">
                 <Link
                   href={`/?id=${chat.id}`}
-                  className={`flex-1 rounded-lg p-3 text-left text-sm text-white focus:outline-none focus:ring-1 focus:ring-white ${
+                  className={`flex-1 rounded-lg p-3 text-left text-sm text-gray-400 focus:outline-none focus:ring-1 focus:ring-white ${
                     chat.id === chatId
-                      ? "bg-orange-500 text-white"
-                      : "hover:text-white bg-orange-300"
+                      ? "bg-[#754093] text-white"
+                      : "hover:text-gray-500 bg-gray-200 text-gray-400"
                   }`}
                 >
                   {chat.title}

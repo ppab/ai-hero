@@ -160,11 +160,11 @@ export const ChatMessage = ({ role, userName, parts, rateLimitInfo }: ChatMessag
     <div className="mb-6">
       <div
         className={`rounded-lg p-4 shadow-xl ${
-          isAI ? " bg-orange-500  text-white" : "bg-orange-400 text-white "
+          isAI ? " bg-[#754093] text-white" : "bg-gray-800 text-gray-700"
         }`}
       >
         <p className={"mb-2 text-sm font-semibold text-white "}>
-          {isAI ? "MelyAI" : 'user'}
+          {isAI ? "MonitorApp_AI" : 'user'}
         </p>
 
         <div className="prose prose-invert max-w-none">
