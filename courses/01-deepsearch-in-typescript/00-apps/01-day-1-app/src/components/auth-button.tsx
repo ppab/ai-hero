@@ -15,15 +15,15 @@ export function AuthButton({ isAuthenticated, userImage }: AuthButtonProps) {
 
   return isAuthenticated ? (
     <div className="hover:bg-gray-750 flex items-center gap-2 rounded-lg bg-gray-800 p-2 text-gray-300">
-      {userImage && (
-        <Image
-          src={userImage}
-          alt="User avatar"
-          width={32}
-          height={32}
-          className="rounded-full"
-        />
-      )}
+      {/*{userImage && (*/}
+      {/*  <Image*/}
+      {/*    src={userImage}*/}
+      {/*    alt="User avatar"*/}
+      {/*    width={32}*/}
+      {/*    height={32}*/}
+      {/*    className="rounded-full"*/}
+      {/*  />*/}
+      {/*)}*/}
       <button
         onClick={() => {
           router.push("/");

@@ -12,7 +12,7 @@ import { env } from "~/env";
 import {Langfuse} from "langfuse";
 import { streamFromDeepSearch } from "../../../deep-search.ts";
 import { checkRateLimit, recordRateLimit } from "~/server/rate-limit/rate-limit.ts";
-import { createReportInsights } from "../../../report-insights.ts";
+import { createReportInsights } from "../../../services/report-insights.ts";
 export const maxDuration = 60;
 
 const langfuse = new Langfuse({
@@ -21,7 +21,7 @@ const langfuse = new Langfuse({
 
 // Rate limit configuration
 const rateLimitConfig = {
-  maxRequests: 1,
+  maxRequests: 5,
   maxRetries: 3,
   windowMs: 30_000, // 20 seconds
   keyPrefix: "chat",
